@@ -1,0 +1,15 @@
+# LION Stage 1 学习仓库依赖
+# 本机实测环境：Anaconda Python 3.13 + Windows，CPU only
+
+# --- 基础（阶段一代码任务 01-03 已验证）---
+numpy>=1.26        # 本机实测 2.3.5
+matplotlib>=3.8    # 本机实测 3.10.6
+
+# --- 论文代码跑通需要（LeNet / MNIST，尚未安装）---
+# CPU 版安装（Windows，约 200 MB，避免默认拉 CUDA 依赖）：
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.0
+torchvision>=0.15
+
+# --- 可选：Stage 1 任务④ KNN 对照实验 ---
+# scikit-learn>=1.3   # 仅用于与手写 KNN 做对照，主体实现仍要求纯 NumPy
