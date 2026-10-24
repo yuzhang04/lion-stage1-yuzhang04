@@ -12,9 +12,21 @@ matplotlib>=3.8    # 本机实测 3.10.6
 torch>=2.0
 torchvision>=0.15
 
-# --- 数据集位置（已下载，不入库，见 .gitignore）---
-# 仓库根 data/ 下：MNIST（60000/10000）、FashionMNIST
+# --- 数据集位置（均已下载并校验，不入库，见 .gitignore）---
+# 仓库根 data/ 下：MNIST（60000/10000）、FashionMNIST（60000/10000）
 # 代码中用 datasets.MNIST(root='data', download=False) 直接读取，不要重复下载
+#
+# ⚠️ 本机网络下 torchvision 自带的 download=True 会超时失败，需手动拉：
+#   MNIST        → https://ossci-datasets.s3.amazonaws.com/mnist/<file>
+#   FashionMNIST → https://fashion-mnist.s3.eu-central-1.amazonaws.com/<file>
+#     （HTTP 端点与 GitHub zalandoresearch 源在本机均不通）
+#   四个文件放进 <root>/MNIST/raw/ 或 <root>/FashionMNIST/raw/，
+#   再调一次 download=True 完成解包（完整性校验通过则不再下载，约 1 秒）
+#
+# 本机实测基线与耗时（seed=42，CPU 12 线程，供排期参考）：
+#   MNIST        MLP 784-128-10 Adam   1 epoch 约 20s，1 epoch 后测试 ≈ 90%
+#   MNIST        LeNet-5 Adam 1e-3     1 epoch 19.8s，1 epoch 后测试 97.32%
+#   FashionMNIST MLP 784-128-10 Adam   1 epoch 33.4s，1 epoch 后测试 84.64%
 
 # ⚠️ Windows + Anaconda 已知坑：会因 MKL 与 torch 自带 OpenMP 撞库而报
 # "OMP: Error #15 Initializing libiomp5md.dll"。本机处置方式是把
