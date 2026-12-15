@@ -1,0 +1,155 @@
+{
+  "paper": {
+    "title": "Attention Is All You Need",
+    "arxiv": "1706.03762",
+    "table1": {
+      "self_attention": "O(n2 · d) / O(1) / O(1)",
+      "recurrent": "O(n · d2) / O(n) / O(n)",
+      "convolutional": "O(k · n · d2) / O(1) / O(log_k(n))",
+      "self_attention_restricted": "O(r · n · d) / O(1) / O(n/r)"
+    },
+    "formula": "Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V (Eq.1)"
+  },
+  "config": {
+    "seed": 0,
+    "n_list": [
+      64,
+      128,
+      256,
+      512,
+      1024,
+      2048
+    ],
+    "d_fixed": 64,
+    "d_list": [
+      32,
+      64,
+      128,
+      256
+    ],
+    "n_fixed": 256,
+    "repeats": 7,
+    "warmup": 2,
+    "restricted_r": 16,
+    "vit_sequences": [
+      {
+        "name": "CIFAR patch=8",
+        "patch_tokens": 16,
+        "seq": 17
+      },
+      {
+        "name": "CIFAR patch=4",
+        "patch_tokens": 64,
+        "seq": 65
+      },
+      {
+        "name": "ViT-B/16 @224",
+        "patch_tokens": 196,
+        "seq": 197
+      }
+    ]
+  },
+  "n_sweep": [
+    {
+      "n": 64,
+      "ms": 0.6494,
+      "flops": 1048576.0
+    },
+    {
+      "n": 128,
+      "ms": 1.1659,
+      "flops": 4194304.0
+    },
+    {
+      "n": 256,
+      "ms": 2.4545,
+      "flops": 16777216.0
+    },
+    {
+      "n": 512,
+      "ms": 4.8081,
+      "flops": 67108864.0
+    },
+    {
+      "n": 1024,
+      "ms": 12.6251,
+      "flops": 268435456.0
+    },
+    {
+      "n": 2048,
+      "ms": 42.185,
+      "flops": 1073741824.0
+    }
+  ],
+  "d_sweep": [
+    {
+      "d": 32,
+      "ms": 1.3681,
+      "flops": 8388608.0
+    },
+    {
+      "d": 64,
+      "ms": 2.1272,
+      "flops": 16777216.0
+    },
+    {
+      "d": 128,
+      "ms": 3.6564,
+      "flops": 33554432.0
+    },
+    {
+      "d": 256,
+      "ms": 6.3772,
+      "flops": 67108864.0
+    }
+  ],
+  "fit_time_exponent_n": 1.1825,
+  "fit_time_exponent_d": 0.7444,
+  "fit_flops_exponent_n": 2.0,
+  "fit_flops_exponent_d": 1.0,
+  "wall_n_superlinear": true,
+  "wall_d_positive": true,
+  "vit_sequences": [
+    {
+      "name": "CIFAR patch=8",
+      "patch_tokens": 16,
+      "seq": 17,
+      "flops": 73984.0,
+      "relative_to_patch8": 1.0
+    },
+    {
+      "name": "CIFAR patch=4",
+      "patch_tokens": 64,
+      "seq": 65,
+      "flops": 1081600.0,
+      "relative_to_patch8": 14.619377162629759
+    },
+    {
+      "name": "ViT-B/16 @224",
+      "patch_tokens": 196,
+      "seq": 197,
+      "flops": 9935104.0,
+      "relative_to_patch8": 134.28719723183391
+    }
+  ],
+  "vit_flops_ratio_197_over_17": 134.2872,
+  "restricted": {
+    "r": 16,
+    "n": 197,
+    "full_flops": 9935104.0,
+    "restricted_flops": 806912.0,
+    "fraction": 0.081218
+  },
+  "source_anchors": {
+    "attn_o_n2d": true,
+    "attn_restricted": true,
+    "attn_recurrent": true,
+    "attn_eq1": true,
+    "vpt_196": true,
+    "patch8_16": true,
+    "patch4_64": true
+  },
+  "pass": true,
+  "wall_seconds": 1.0,
+  "limit_seconds": 600
+}

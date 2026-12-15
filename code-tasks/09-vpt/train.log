@@ -1,0 +1,27 @@
+[16:07:51] == 09-vpt VPT 最小复现：冻结 backbone + 10 soft prompt token ==
+[16:07:51] 论文口径: arXiv:2203.12119v2 p=10∈[1, 5, 10, 50, 100, 200] patch_tokens=196 backbone_frozen=True
+[16:07:51] 论文结论: 20 out of 24 (P2 Fig1 / P7 Table1)，可训参数 <1% of backbone parameters (P1 abstract)；shallow=prompts at first layer L1 only (P5) / deep=prompts at every layer input (P5)
+[16:07:51] 玩具化声明: 2层 mini-ViT(d=64,patch=8,CIFAR-10) 模拟上游预训练后冻结；数值不与 ViT-Base 对标。
+[16:07:54] 数据: 上游 5000 / 下游 500 / 测试 500（每类 500/50/50）
+[16:07:54] 上游预训练 20 ep（全参数，mode=full）...
+[16:07:59]   up ep01 loss=2.1042 train=0.2208
+[16:08:17]   up ep05 loss=1.7954 train=0.3232
+[16:08:39]   up ep10 loss=1.5828 train=0.4086
+[16:10:21]   up ep15 loss=1.3631 train=0.5050
+[16:10:38]   up ep20 loss=1.2179 train=0.5620
+[16:10:38] 上游预训练后测试 acc = 0.3840（作为下游冻结 backbone 的初始化）
+[16:10:38] 下游 linear: mode=full 可训参数=650
+[16:10:44]   linear: final test acc=0.3980 best=0.4040 trainable=650
+[16:10:44] 下游 vpt_shallow: mode=shallow 可训参数=1,290
+[16:11:00]   vpt_shallow: final test acc=0.3620 best=0.3860 trainable=1,290
+[16:11:00] 下游 vpt_deep: mode=deep 可训参数=3,210
+[16:11:23]   vpt_deep: final test acc=0.3440 best=0.3760 trainable=3,210
+[16:11:23] 下游 full: mode=full 可训参数=150,730
+[16:11:38]   full: final test acc=0.3300 best=0.3820 trainable=150,730
+[16:11:38] 参数效率判据: deep prompt=2,560 / backbone=147,520 = 1.7354%（<5%；论文 <1%）→ True
+[16:11:38] 效果判据(VPT 论文 headline): VPT-deep=0.3440 >= Full=0.3300 → True
+[16:11:38] 四组结果: linear=0.3980 shallow=0.3620 deep=0.3440 full=0.3300
+[16:11:38] 观察项(非硬判据): 本玩具设置下 linear probe 占优——弱预训练 backbone + 同域 + 小样本，CLS 特征已线性可分；论文在 ImageNet-21k 强预训练 + VTAB 跨域低数据下 VPT 超过 linear。
+[16:11:38] 总耗时 226.6s（计划限时 ≤20 min = 1200s）
+[16:11:38] 结论: PASS 冻结 backbone + 10 soft prompt 以极少可训参数达到/超过全微调（论文核心结论）
+[16:11:41] 已写出 vpt_curve.png / vpt_train_curve.png

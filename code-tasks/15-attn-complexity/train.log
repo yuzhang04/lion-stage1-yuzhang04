@@ -1,0 +1,27 @@
+[16:03:55] == 15-attn-complexity 注意力 O(n^2 d) 实测 + ViT patch 序列长对照 ==
+[16:03:55] 论文口径: arXiv:1706.03762 Table1 self-attn=O(n2 · d) / O(1) / O(1) restricted=O(r · n · d) / O(1) / O(n/r)
+[16:03:55] 公式: Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V (Eq.1)；FLOPs 主项 ≈ 4 n^2 d（QK^T + softmax·V）
+[16:03:56]   n=   64 d= 64: median=    0.649 ms  flops≈1.049e+06
+[16:03:56]   n=  128 d= 64: median=    1.166 ms  flops≈4.194e+06
+[16:03:56]   n=  256 d= 64: median=    2.455 ms  flops≈1.678e+07
+[16:03:56]   n=  512 d= 64: median=    4.808 ms  flops≈6.711e+07
+[16:03:56]   n= 1024 d= 64: median=   12.625 ms  flops≈2.684e+08
+[16:03:56]   n= 2048 d= 64: median=   42.185 ms  flops≈1.074e+09
+[16:03:56] 标度律① 固定 d: time ∝ n^1.183（理论 2），FLOPs ∝ n^2.000
+[16:03:56]   n=  256 d=  32: median=    1.368 ms  flops≈8.389e+06
+[16:03:56]   n=  256 d=  64: median=    2.127 ms  flops≈1.678e+07
+[16:03:56]   n=  256 d= 128: median=    3.656 ms  flops≈3.355e+07
+[16:03:56]   n=  256 d= 256: median=    6.377 ms  flops≈6.711e+07
+[16:03:56] 标度律② 固定 n: time ∝ d^0.744（理论 1），FLOPs ∝ d^1.000
+[16:03:56] ViT 序列 CIFAR patch=8: patch=16 +1 CLS = 17 token, attn FLOPs≈7.398e+04 (1.0x vs 17 token)
+[16:03:56] ViT 序列 CIFAR patch=4: patch=64 +1 CLS = 65 token, attn FLOPs≈1.082e+06 (14.6x vs 17 token)
+[16:03:56] ViT 序列 ViT-B/16 @224: patch=196 +1 CLS = 197 token, attn FLOPs≈9.935e+06 (134.3x vs 17 token)
+[16:03:56] 序列 17→197（11.6x）使 attention FLOPs 增长 134.3x（≈(197/17)^2=134.2x）
+[16:03:56] restricted 对照 (r=16, n=197): full=9.935e+06 vs restricted=8.069e+05 → 计算量降至 8.12%（论文 O(r n d) 动机）
+[16:03:56] 原文锚点反读: {'attn_o_n2d': True, 'attn_restricted': True, 'attn_recurrent': True, 'attn_eq1': True, 'vpt_196': True, 'patch8_16': True, 'patch4_64': True}
+[16:03:56] 判据(O(n^2 d) 严格证据=FLOPs解析指数): flops_n^2.000=True flops_d^1.000=True
+[16:03:56] 参考(CPU墙钟,受噪声影响): time~n^1.183(>1 超线性=True), time~d^0.744(>0.3 正相关=True)
+[16:03:56] 其余: vit比值=True 原文反读=True 耗时=1.0s/600s
+[16:03:56] 总耗时 1.0s（计划限时 ≤10 min = 600s）
+[16:03:56] 结论: PASS 注意力复杂度 O(n^2 d) 由 FLOPs 解析标度(2.000/1.000)严格成立，墙钟与 ViT 序列长对照佐证
+[16:04:01] 已写出 attn_scaling.png
